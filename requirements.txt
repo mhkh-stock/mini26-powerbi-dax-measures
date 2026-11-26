@@ -1,0 +1,7 @@
+# Mini #26 — Power BI DAX Measures Pack
+# Standard library + matplotlib + numpy + reportlab
+# (charts + model diagram + build-guide PDF).
+
+matplotlib
+numpy
+reportlab

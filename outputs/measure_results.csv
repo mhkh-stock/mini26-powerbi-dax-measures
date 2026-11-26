@@ -1,0 +1,11 @@
+measure_id,measure_name,dax,expected_value,sql_value,match,period,note
+M01,Total Revenue,SUM ( order_items[Net Revenue] ),7715820,7715820,TRUE,Jan–Jun 2026,"550 orders, 1,016 lines"
+M02,Total Orders,DISTINCTCOUNT ( orders[order_id] ),550,550,TRUE,Jan–Jun 2026,"663 orders in 2025, 550 in H1 2026"
+M03,Average Order Value,"DIVIDE ( [Total Revenue], [Total Orders] )",14028.76,14028.76,TRUE,Jan–Jun 2026,"PKR 7,715,820 / 550 orders"
+M04,MoM Revenue Growth %,"DIVIDE ( [Total Revenue] - CALCULATE ( [Total Revenue], PREVIOUSMONTH ( 'Date'[Date] ) ), CALCULATE ( [Total Revenue], PREVIOUSMONTH ( 'Date'[Date] ) ) )",13.62,13.62,TRUE,June 2026 vs May 2026,"June PKR 1,739,180 vs May PKR 1,530,690; orders fell 122 to 105"
+M05,YoY Revenue Growth %,"DIVIDE ( [Total Revenue] - CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( 'Date'[Date] ) ), CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( 'Date'[Date] ) ) )",48.09,48.09,TRUE,Jan–Jun 2026 vs Jan–Jun 2025,"H1 2026 PKR 7,715,820 vs H1 2025 PKR 5,210,330"
+M06,YTD Revenue,"TOTALYTD ( [Total Revenue], 'Date'[Date] )",7715820,7715820,TRUE,YTD at June 2026,"YTD at March 2026: PKR 2,921,940"
+M07,Revenue Share %,"DIVIDE ( [Total Revenue], CALCULATE ( [Total Revenue], ALL ( products[category] ) ) )",46.14,46.14,TRUE,"Jan–Jun 2026, Electronics share","Furniture 27.09%, Kitchen 23.65%, Stationery 3.12%"
+M08,Top Product Revenue,"MAXX ( TOPN ( 1, ALL ( products[name] ), [Total Revenue] ), [Total Revenue] )",1486650,1486650,TRUE,Jan–Jun 2026,"Mechanical Keyboard, 19.27% of the half"
+M09,Repeat Customer Rate %,"DIVIDE ( COUNTROWS ( FILTER ( VALUES ( orders[customer_code] ), CALCULATE ( [Total Orders] ) > 1 ) ), COUNTROWS ( VALUES ( orders[customer_code] ) ) )",63.35,63.35,TRUE,Jan–Jun 2026,159 of 251 customers who ordered ordered more than once
+M10,Target Variance %,"DIVIDE ( [Total Revenue] - SUM ( targets[target_revenue_pkr] ), SUM ( targets[target_revenue_pkr] ) )",-1.71,-1.71,TRUE,Jan–Jun 2026 vs target,"Actual PKR 7,715,820 vs target PKR 7,850,000 (PKR 134,180 short)"

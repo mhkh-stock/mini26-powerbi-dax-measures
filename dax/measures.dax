@@ -1,0 +1,325 @@
+// ============================================================
+// Mini #26 — Power BI DAX Measures Pack
+// 10 essential DAX measures, each with a worked example and a
+// verified answer on SAMPLE data (fictional shop "Noor
+// Electronics", Jan–Jun 2026 unless stated otherwise).
+// SAMPLE / DEMO data only — never claimed as real client work.
+//
+// HOW TO USE: paste each measure into Power BI Desktop with
+// Modelling → New measure (or paste the whole file's measures
+// one by one). The full step-by-step build is in
+// outputs/powerbi_build_guide.md. Every measure's expected value
+// below was verified against an independent SQL cross-check
+// (sql/m01..m10) — paste the measure, filter to Jan–Jun 2026,
+// and the card must show the value printed here.
+//
+// MODEL (see outputs/model_diagram.png):
+//   order_items [line] ──< orders [order] ──< customers
+//   order_items ──< products        targets ──< 'Date'
+//   'Date' is a proper Date table (CALENDAR), marked as a date
+//   table. Relationships are single-direction, one-to-many.
+// ============================================================
+
+
+// ----------------------------------------------------------
+// CALCULATED COLUMN — Net Revenue (on order_items)
+// Not a measure: a column, computed once per line when the data
+// loads. Every revenue measure below sums this column, so the
+// discount logic lives in exactly one place.
+//   line net = quantity × unit price × (1 − order discount)
+// RELATED pulls the discount from the order the line belongs to.
+// Verified: the column sums to PKR 7,715,820 for Jan–Jun 2026
+// (see M01) and to PKR 18,547,390 for the full Jan 2025–Jun 2026
+// period. M01's SQL cross-check recomputes it line by line.
+// COMMON MISTAKE: putting the discount on the line instead of the
+// order — the source discounts whole orders, so a line-level
+// discount column would be invented data.
+// ----------------------------------------------------------
+/*
+Net Revenue =
+order_items[quantity]
+    * order_items[unit_price_pkr]
+    * ( 1 - RELATED ( orders[discount_pct] ) )
+*/
+
+
+// ----------------------------------------------------------
+// M01 — Total Revenue
+// WHAT IT DOES: the total money taken, Jan–Jun 2026 — the base
+// measure every other measure in this pack is built on.
+// WHEN TO USE: the headline KPI card on every dashboard; the
+// numerator of AOV, the input of MoM/YoY/YTD, the numerator of
+// share, the "actual" in target variance. If this number is
+// wrong, all ten are wrong.
+// VERIFIED VALUE (Jan–Jun 2026): PKR 7,715,820
+//   (550 orders, 1,016 lines; SQL cross-check sql/m01.)
+// COMMON MISTAKE: SUM ( order_items[unit_price_pkr] ) — the
+// catalogue price, not the money taken. That forgets both the
+// quantity and the order discount, and overstates revenue by
+// the whole discount bill.
+// ----------------------------------------------------------
+Total Revenue =
+SUM ( order_items[Net Revenue] )
+
+
+// ----------------------------------------------------------
+// M02 — Total Orders
+// WHAT IT DOES: how many orders the shop took, Jan–Jun 2026 —
+// the volume half of the story. Revenue alone cannot tell you
+// whether the shop sold more or sold bigger.
+// WHEN TO USE: beside Total Revenue on the KPI row; the
+// denominator of Average Order Value; the count behind the
+// repeat-customer measure.
+// VERIFIED VALUE (Jan–Jun 2026): 550 orders
+//   (SQL cross-check sql/m02.)
+// COMMON MISTAKE: COUNTROWS ( order_items ) — that counts LINES
+// (1,016), not orders. An order with 3 lines is one order, and
+// counting lines as orders understates AOV by nearly half.
+// Count the order table, never the line table.
+// ----------------------------------------------------------
+Total Orders =
+DISTINCTCOUNT ( orders[order_id] )
+
+
+// ----------------------------------------------------------
+// M03 — Average Order Value
+// WHAT IT DOES: revenue per order — the size half of the story.
+// In this half AOV fell while revenue rose: the Apr–May promo
+// bought volume with smaller, discounted orders.
+// WHEN TO USE: whenever revenue moves — AOV says whether the
+// move came from more orders or bigger ones, and the fix is
+// different for each. Track it beside Total Revenue, never alone.
+// VERIFIED VALUE (Jan–Jun 2026): PKR 14,028.76
+//   (PKR 7,715,820 / 550 orders; SQL cross-check sql/m03.)
+// COMMON MISTAKE: AVERAGE ( orders[order_total] ) — there is no
+// order-total column in a star schema, and averaging a line-level
+// column gives the average LINE value, not the average ORDER
+// value. AOV is always a ratio of two measures, never an average
+// of a column. DIVIDE (not /) returns blank instead of an error
+// when there are no orders.
+// ----------------------------------------------------------
+Average Order Value =
+DIVIDE ( [Total Revenue], [Total Orders] )
+
+
+// ----------------------------------------------------------
+// M04 — MoM Revenue Growth %
+// WHAT IT DOES: this month's revenue vs last month's, as a
+// percent — the first time-intelligence measure every dashboard
+// needs. June 2026 rose 13.62% on May even though ORDERS fell
+// (105 vs 122): May's orders were heavily discounted, June's
+// were mostly full price, so revenue rose on price, not volume.
+// Read the % with the order count, or it will mislead you.
+// WHEN TO USE: the monthly trend chart; the "what changed this
+// month" card. Never as a headline alone — one month is noise.
+// VERIFIED VALUE (June 2026 vs May 2026): +13.62%
+//   (June PKR 1,739,180 vs May PKR 1,530,690; SQL cross-check
+//   sql/m04. January has no MoM value — there is no December
+//   2025 in the comparison, and the pack does not invent one.)
+// COMMON MISTAKE: comparing June with the year-to-date total or
+// with the average month — both happen when PREVIOUSMONTH is
+// written against the wrong table. PREVIOUSMONTH needs a proper
+// Date table marked as a date table, with one row per day and no
+// gaps; a text month column will not do.
+// ----------------------------------------------------------
+MoM Revenue Growth % =
+VAR CurrentMonthRevenue = [Total Revenue]
+VAR PreviousMonthRevenue =
+    CALCULATE ( [Total Revenue], PREVIOUSMONTH ( 'Date'[Date] ) )
+RETURN
+    DIVIDE (
+        CurrentMonthRevenue - PreviousMonthRevenue,
+        PreviousMonthRevenue
+    )
+
+
+// ----------------------------------------------------------
+// M05 — YoY Revenue Growth %
+// WHAT IT DOES: this half vs the same half last year — like with
+// like, so seasonality and the promo calendar cancel out. This
+// is the measure a manager actually asks for, and the reason
+// this pack ships 18 months of data: Mini #25 had no 2025, so
+// it could never compute a YoY at all.
+// WHEN TO USE: the headline growth number in any review; the
+// first chart in a quarterly pack. Filter the visual to
+// Jan–Jun 2026 and SAMEPERIODLASTYEAR shifts it to Jan–Jun 2025.
+// VERIFIED VALUE (H1 2026 vs H1 2025): +48.09%
+//   (H1 2026 PKR 7,715,820 vs H1 2025 PKR 5,210,330;
+//   SQL cross-check sql/m05.)
+// COMMON MISTAKE: comparing H1 2026 with the WHOLE of 2025
+// (all 12 months, PKR 10,831,570) — that makes growth look
+// negative and is the most common YoY error in the wild. YoY
+// compares the SAME period, never a half with a full year. The
+// second classic mistake is a Date table that starts in 2026:
+// SAMEPERIODLASTYEAR then returns blank, and the measure
+// silently shows nothing.
+// ----------------------------------------------------------
+YoY Revenue Growth % =
+VAR CurrentRevenue = [Total Revenue]
+VAR LastYearRevenue =
+    CALCULATE (
+        [Total Revenue],
+        SAMEPERIODLASTYEAR ( 'Date'[Date] )
+    )
+RETURN
+    DIVIDE ( CurrentRevenue - LastYearRevenue, LastYearRevenue )
+
+
+// ----------------------------------------------------------
+// M06 — YTD Revenue
+// WHAT IT DOES: revenue accumulated since 1 January — the whole
+// year so far in one number. The same measure, untouched, shows
+// the Q1 total when the visual is filtered to March and the
+// half-year total when filtered to June.
+// WHEN TO USE: the "so far this year" KPI card; the running-total
+// line on the monthly chart; any target that is set annually.
+// VERIFIED VALUE (YTD at June 2026): PKR 7,715,820
+//   (YTD at March 2026: PKR 2,921,940; SQL cross-check sql/m06.)
+// COMMON MISTAKE: writing YTD as a SUM over a hard-coded date
+// range (order_date >= '2026-01-01') — that "works" in June and
+// breaks the moment the visual moves to another month, because
+// the range never moves. TOTALYTD moves with the filter context;
+// a hard-coded range does not. A Date table with missing days
+// breaks DATESYTD the same silent way.
+// ----------------------------------------------------------
+YTD Revenue =
+TOTALYTD ( [Total Revenue], 'Date'[Date] )
+
+
+// ----------------------------------------------------------
+// M07 — Revenue Share %
+// WHAT IT DOES: each category's slice of total revenue — the
+// measure that turns a ranking into a strategy. Electronics is
+// 46.14% of the half; Stationery is 3.12% no matter how many
+// Notebook Sets it sells.
+// WHEN TO USE: the category donut or 100% stacked bar; any "where
+// does the money actually come from" question. The shares must
+// sum to 100% — if they don't, the denominator is wrong.
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m07):
+//   Electronics  PKR 3,559,950  (46.14%)
+//   Furniture    PKR 2,089,980  (27.09%)
+//   Kitchen      PKR 1,824,930  (23.65%)
+//   Stationery   PKR   240,960  ( 3.12%)
+// COMMON MISTAKE: ALLSELECTED instead of ALL — ALLSELECTED keeps
+// the user's slicer selections in the denominator, so the shares
+// no longer sum to 100% the moment someone filters to two
+// categories. ALL ( products[category] ) removes exactly the
+// category filter and leaves the rest (e.g. the date) alone.
+// ----------------------------------------------------------
+Revenue Share % =
+DIVIDE (
+    [Total Revenue],
+    CALCULATE ( [Total Revenue], ALL ( products[category] ) )
+)
+
+
+// ----------------------------------------------------------
+// M08 — Top Product Revenue
+// WHAT IT DOES: the single best-selling product's revenue as a
+// NUMBER, for a KPI card — stock it, feature it, never let it go
+// out of stock in a promo. The name belongs in the visual's
+// title; the number belongs in the card.
+// WHEN TO USE: the "hero product" KPI card; the top of a product
+// ranking. Pair it with the product name in the visual — a
+// number with no name is unactionable.
+// VERIFIED VALUE (Jan–Jun 2026): PKR 1,486,650
+//   (Mechanical Keyboard, 19.27% of the half;
+//   SQL cross-check sql/m08.)
+// COMMON MISTAKE: MAX ( products[unit_price_pkr] ) — the most
+// expensive product (Office Chair, PKR 18,000) is not the
+// best-selling one. Price is not revenue. The other classic
+// mistake is ranking by QUANTITY: the Notebook Set sells the
+// most units and the least money. Rank by the revenue measure,
+// never by price or by units.
+// ----------------------------------------------------------
+Top Product Revenue =
+MAXX (
+    TOPN ( 1, ALL ( products[name] ), [Total Revenue] ),
+    [Total Revenue]
+)
+
+
+// ----------------------------------------------------------
+// M09 — Repeat Customer Rate %
+// WHAT IT DOES: the share of customers who ordered who came back
+// for a second (or third) order inside the half. Revenue says how
+// much the shop sold; repeat rate says whether anyone came back.
+// A shop with 550 orders from 550 different customers is a leaky
+// bucket — every sale has to be bought again with ads.
+// WHEN TO USE: the loyalty KPI on the customer page; beside
+// Total Orders, so a volume rise can be read as new customers
+// or returning ones. Track it per half, not per month — a month
+// is too short for a repeat to show up.
+// VERIFIED VALUE (Jan–Jun 2026): 63.35%
+//   (159 of the 251 customers who ordered ordered more than once;
+//   SQL cross-check sql/m09.)
+// COMMON MISTAKE: dividing by ALL customers (300 in the customer
+// table) instead of customers who ordered (251) — that counts 49
+// people who never bought anything as "not repeat customers" and
+// understates the rate to 53.00%. The denominator is customers
+// WITH orders, never the whole customer dimension. And COUNTROWS
+// ( orders ) > 1 inside FILTER without CALCULATE counts every
+// order in the whole table for every customer — without the
+// context transition, everyone looks like a repeat customer.
+// ----------------------------------------------------------
+Repeat Customer Rate % =
+VAR CustomersWithOrders =
+    VALUES ( orders[customer_code] )
+VAR RepeatCustomers =
+    FILTER (
+        CustomersWithOrders,
+        CALCULATE ( [Total Orders] ) > 1
+    )
+RETURN
+    DIVIDE (
+        COUNTROWS ( RepeatCustomers ),
+        COUNTROWS ( CustomersWithOrders )
+    )
+
+
+// ----------------------------------------------------------
+// M10 — Target Variance %
+// WHAT IT DOES: actual revenue vs the monthly target, as a
+// percent — the measure that turns a dashboard into a management
+// meeting. June beat target by 15.95%; the half as a whole missed
+// it by 1.71% (PKR 134,180 short) — essentially on target.
+// WHEN TO USE: the target-vs-actual chart; the monthly review.
+// A negative variance is not a failure on its own — Q1 missed
+// target three months running while the promo months beat it, so
+// the story is the plan's shape, not one month's miss.
+// VERIFIED VALUES (Jan–Jun 2026; SQL cross-check sql/m10):
+//   H1 2026: actual PKR 7,715,820 vs target PKR 7,850,000
+//   variance -1.71% (PKR 134,180 short).
+//   Monthly: Jan -8.29% · Feb -15.71% · Mar -17.53% ·
+//   Apr +12.89% · May -4.33% · Jun +15.95%.
+// COMMON MISTAKE: relating targets to the ORDERS table instead of
+// the Date table — the target then filters by order, and a month
+// with no orders shows no target at all. Targets relate to TIME,
+// never to transactions. The second classic mistake is
+// (Actual − Target) / Actual — variance is always measured
+// against the TARGET, because the target is the base the plan
+// was set on.
+// ----------------------------------------------------------
+Target Variance % =
+VAR ActualRevenue = [Total Revenue]
+VAR TargetRevenue = SUM ( targets[target_revenue_pkr] )
+RETURN
+    DIVIDE ( ActualRevenue - TargetRevenue, TargetRevenue )
+
+
+// ----------------------------------------------------------
+// DATE TABLE (paste once, Modelling → New table)
+// The four time-intelligence measures (M04, M05, M06, M10) need
+// this table. Mark it as a date table (Table tools → Mark as
+// date table → Date) after creating it.
+// ----------------------------------------------------------
+/*
+Date =
+ADDCOLUMNS (
+    CALENDAR ( DATE ( 2025, 1, 1 ), DATE ( 2026, 6, 30 ) ),
+    "Year", YEAR ( [Date] ),
+    "MonthNo", MONTH ( [Date] ),
+    "Month", FORMAT ( [Date], "mmm yyyy" ),
+    "Quarter", "Q" & FORMAT ( [Date], "q" )
+)
+*/

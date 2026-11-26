@@ -1,0 +1,187 @@
+{
+  "orders_total": 1213,
+  "orders_h1_2026": 550,
+  "orders_2025": 663,
+  "lines_total": 2224,
+  "lines_h1_2026": 1016,
+  "customers": 300,
+  "products": 9,
+  "months": [
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05",
+    "2026-06"
+  ],
+  "gross_revenue_total_pkr": 19531600,
+  "net_revenue_total_pkr": 18547390,
+  "net_revenue_h1_2026_pkr": 7715820,
+  "net_revenue_h1_2025_pkr": 5210330,
+  "net_revenue_2025_pkr": 10831570,
+  "measures": {
+    "m01": {
+      "name": "Total Revenue",
+      "value": 7715820,
+      "unit": "PKR",
+      "period": "Jan\u2013Jun 2026",
+      "note": "550 orders, 1,016 lines"
+    },
+    "m02": {
+      "name": "Total Orders",
+      "value": 550,
+      "unit": "orders",
+      "period": "Jan\u2013Jun 2026",
+      "note": "663 orders in 2025, 550 in H1 2026"
+    },
+    "m03": {
+      "name": "Average Order Value",
+      "value": 14028.76,
+      "unit": "PKR",
+      "period": "Jan\u2013Jun 2026",
+      "note": "PKR 7,715,820 / 550 orders"
+    },
+    "m04": {
+      "name": "MoM Revenue Growth %",
+      "value": 13.62,
+      "unit": "%",
+      "period": "June 2026 vs May 2026",
+      "note": "June PKR 1,739,180 vs May PKR 1,530,690; orders fell 122 to 105"
+    },
+    "m05": {
+      "name": "YoY Revenue Growth %",
+      "value": 48.09,
+      "unit": "%",
+      "period": "Jan\u2013Jun 2026 vs Jan\u2013Jun 2025",
+      "note": "H1 2026 PKR 7,715,820 vs H1 2025 PKR 5,210,330"
+    },
+    "m06": {
+      "name": "YTD Revenue",
+      "value": 7715820,
+      "unit": "PKR",
+      "period": "YTD at June 2026",
+      "note": "YTD at March 2026: PKR 2,921,940"
+    },
+    "m07": {
+      "name": "Revenue Share %",
+      "value": 46.14,
+      "unit": "%",
+      "period": "Jan\u2013Jun 2026, Electronics share",
+      "note": "Furniture 27.09%, Kitchen 23.65%, Stationery 3.12%"
+    },
+    "m08": {
+      "name": "Top Product Revenue",
+      "value": 1486650,
+      "unit": "PKR",
+      "period": "Jan\u2013Jun 2026",
+      "note": "Mechanical Keyboard, 19.27% of the half"
+    },
+    "m09": {
+      "name": "Repeat Customer Rate %",
+      "value": 63.35,
+      "unit": "%",
+      "period": "Jan\u2013Jun 2026",
+      "note": "159 of 251 customers who ordered ordered more than once"
+    },
+    "m10": {
+      "name": "Target Variance %",
+      "value": -1.71,
+      "unit": "%",
+      "period": "Jan\u2013Jun 2026 vs target",
+      "note": "Actual PKR 7,715,820 vs target PKR 7,850,000 (PKR 134,180 short)"
+    }
+  },
+  "monthly_net_revenue_pkr": {
+    "2026-01": 962950,
+    "2026-02": 969380,
+    "2026-03": 989610,
+    "2026-04": 1524010,
+    "2026-05": 1530690,
+    "2026-06": 1739180
+  },
+  "monthly_mom_change_pct": {
+    "2026-01": null,
+    "2026-02": 0.67,
+    "2026-03": 2.09,
+    "2026-04": 54.0,
+    "2026-05": 0.44,
+    "2026-06": 13.62
+  },
+  "ytd_revenue_pkr": {
+    "2026-01": 962950,
+    "2026-02": 1932330,
+    "2026-03": 2921940,
+    "2026-04": 4445950,
+    "2026-05": 5976640,
+    "2026-06": 7715820
+  },
+  "net_revenue_by_category_pkr": {
+    "Electronics": 3559950,
+    "Furniture": 2089980,
+    "Kitchen": 1824930,
+    "Stationery": 240960
+  },
+  "revenue_share_pct_by_category": {
+    "Electronics": 46.14,
+    "Furniture": 27.09,
+    "Kitchen": 23.65,
+    "Stationery": 3.12
+  },
+  "top_product": "Mechanical Keyboard",
+  "top_product_net_pkr": 1486650,
+  "top_product_share_pct": 19.27,
+  "repeat_customers": 159,
+  "customers_with_orders_h1_2026": 251,
+  "target_variance_monthly": {
+    "2026-01": {
+      "actual_pkr": 962950,
+      "target_pkr": 1050000,
+      "variance_pkr": -87050,
+      "variance_pct": -8.29
+    },
+    "2026-02": {
+      "actual_pkr": 969380,
+      "target_pkr": 1150000,
+      "variance_pkr": -180620,
+      "variance_pct": -15.71
+    },
+    "2026-03": {
+      "actual_pkr": 989610,
+      "target_pkr": 1200000,
+      "variance_pkr": -210390,
+      "variance_pct": -17.53
+    },
+    "2026-04": {
+      "actual_pkr": 1524010,
+      "target_pkr": 1350000,
+      "variance_pkr": 174010,
+      "variance_pct": 12.89
+    },
+    "2026-05": {
+      "actual_pkr": 1530690,
+      "target_pkr": 1600000,
+      "variance_pkr": -69310,
+      "variance_pct": -4.33
+    },
+    "2026-06": {
+      "actual_pkr": 1739180,
+      "target_pkr": 1500000,
+      "variance_pkr": 239180,
+      "variance_pct": 15.95
+    }
+  },
+  "target_h1_2026_pkr": 7850000,
+  "target_variance_h1_2026_pkr": -134180,
+  "measure_rows": {
+    "m01": 1,
+    "m02": 1,
+    "m03": 1,
+    "m04": 6,
+    "m05": 1,
+    "m06": 6,
+    "m07": 4,
+    "m08": 1,
+    "m09": 1,
+    "m10": 7
+  }
+}
