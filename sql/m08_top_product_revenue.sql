@@ -26,8 +26,10 @@
 -- COMMON MISTAKE: MAX ( products[unit_price_pkr] ) — the most
 -- expensive product (Office Chair, PKR 18,000) is not the
 -- best-selling one. Price is not revenue. The other classic mistake
--- is ranking by QUANTITY: the Notebook Set sells the most units and
--- the least money. Rank by the revenue measure, never by price or
+-- is ranking by QUANTITY: the Wireless Mouse sells the most units
+-- (225) but only PKR 516,750 of revenue, while the Notebook Set
+-- sells the second-most units (217) and the least money
+-- (PKR 240,960). Rank by the revenue measure, never by price or
 -- by units.
 
 WITH mart AS (

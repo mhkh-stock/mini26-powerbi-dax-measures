@@ -512,8 +512,10 @@ GUIDE_MEASURES = [
      "PKR 1,486,650 (Mechanical Keyboard, 19.27% of the half).",
      "MAX ( products[unit_price_pkr] ) — the most expensive product "
      "is not the best-selling one. Price is not revenue. Ranking by "
-     "QUANTITY is the same error: the Notebook Set sells the most "
-     "units and the least money."),
+     "QUANTITY is the same error: the Wireless Mouse sells the most "
+     "units (225) but only PKR 516,750 of revenue, while the "
+     "Notebook Set sells the second-most units (217) and the least "
+     "money (PKR 240,960)."),
     ("M09", "Repeat Customer Rate %",
      "Repeat Customer Rate % =\nVAR CustomersWithOrders =\n    "
      "VALUES ( orders[customer_code] )\nVAR RepeatCustomers =\n    "
@@ -602,7 +604,8 @@ calculated column is on `order_items`, not on `orders`.
 
 - The half grew 48.09% on last year (PKR 7,715,820 vs
   PKR 5,210,330) — but the growth was promo-bought: April–May
-  ran 20–30% off, volume roughly doubled on Q1, and the Q1 months
+  ran 20–30% off, monthly order volume rose about 70% on Q1
+  (345 orders in Q2 vs 205 in Q1), and the Q1 months
   missed their targets by 8–18% while the promo months beat or
   nearly met theirs.
 - June is the tell: revenue rose 13.62% on May while orders FELL
@@ -628,7 +631,11 @@ calculated column is on `order_items`, not on `orders`.
 def build_guide(measure_rows):
     """Render the build guide from the same measure data as the
     measure_results.csv, so the guide cannot disagree with the pack:
-    Markdown + PDF (reportlab)."""
+    Markdown + PDF (reportlab). NOTE: the PDF story below repeats
+    the GUIDE_TAIL paragraphs in prose form (reportlab cannot render
+    the Markdown) — the two copies must say the same thing, and
+    src/checks.py pins the shared wording, so a fix applied to one
+    copy and not the other fails the suite."""
     md = GUIDE_INTRO
     for (num, slug, name, dax, unit), (_, _, value) in zip(
             MEASURES, measure_rows):
@@ -786,8 +793,9 @@ def build_guide(measure_rows):
              "body"),
         para("What the numbers say", "h1"),
         para("The half grew 48.09% on last year — but the growth was "
-             "promo-bought: April–May ran 20–30% off, volume roughly "
-             "doubled on Q1, and the Q1 months missed their targets "
+             "promo-bought: April–May ran 20–30% off, monthly order "
+             "volume rose about 70% on Q1 (345 orders in Q2 vs 205 "
+             "in Q1), and the Q1 months missed their targets "
              "by 8–18% while the promo months beat or nearly met "
              "theirs. June is the tell: revenue rose 13.62% on May "
              "while orders FELL (105 vs 122), because May's orders "

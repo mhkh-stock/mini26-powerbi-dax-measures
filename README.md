@@ -98,7 +98,7 @@ what should each one actually return?"
 | Targets, H1 2026 | PKR 7,850,000 vs actual PKR 7,715,820 (-1.71%, PKR 134,180 short) |
 | Monthly target variance, H1 2026 | Jan −8.29% · Feb −15.71% · Mar −17.53% · Apr +12.89% · May −4.33% · Jun +15.95% |
 | Average order value, H1 2026 | PKR 14,028.76 |
-| Checks | see `python3 src/checks.py` |
+| Checks | 343 checks, all passing — run `python3 src/checks.py` |
 
 ## The 10 measures
 
@@ -153,8 +153,9 @@ what should each one actually return?"
 8. **Rank by the measure, never by price or units.** The top
    product by revenue is the Mechanical Keyboard (PKR 1,486,650);
    the priciest product is the Office Chair (PKR 18,000) and the
-   most-sold by units is the Notebook Set — both are wrong
-   answers to "what sells best".
+   most-sold by units is the Wireless Mouse (225 units, only
+   PKR 516,750 of revenue) — both are wrong answers to
+   "what sells best".
 9. **The denominator is customers WITH orders.** 159 of 251
    customers who ordered came back (63.35%). Dividing by all
    300 customers in the table counts 49 people who never bought
@@ -178,7 +179,7 @@ what should each one actually return?"
 | Top product | Mechanical Keyboard PKR 1,486,650 |
 | Repeat rate | 63.35% (159 / 251) |
 | Target variance | -1.71% (PKR 134,180 short) |
-| Checks | see `python3 src/checks.py` |
+| Checks | 343 checks, all passing — run `python3 src/checks.py` |
 
 Verification: `python3 src/checks.py` — every headline number is
 recomputed from the raw CSVs with the standard library only (no

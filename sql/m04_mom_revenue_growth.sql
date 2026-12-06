@@ -19,7 +19,7 @@
 --
 -- PERIOD: Jan–Jun 2026, one row per month. January has no MoM value
 -- (NULL) — the pack does not invent a December 2025 month for the
--- comparison; the December 2025 total exists in m06's history, but
+-- comparison; the December 2025 total exists in the data, but
 -- this measure's headline is the latest month.
 --
 -- RETURNS: 6 rows, one per month.

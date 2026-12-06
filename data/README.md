@@ -29,7 +29,7 @@ lower because the Apr–May promo discounts more orders).
 
 | Story thread | Planted how | Where to see it |
 |---|---|---|
-| Discount-driven volume spike | Apr–May 2026 "Eid sale": most orders 20–30% off; order volume roughly doubles on Q1 | m04, m10 — Q2 orders 345 vs Q1 205 |
+| Discount-driven volume spike | Apr–May 2026 "Eid sale": most orders 20–30% off; monthly order volume rises ~70% on Q1 | m04, m10 — Q2 orders 345 vs Q1 205 |
 | Revenue up, margin down | The promo discount bill (PKR 754,380 in H1 2026 vs PKR 229,830 in all of 2025) eats the margin | m01, m03 — AOV falls while revenue rises |
 | June rose on price, not volume | May's orders were heavily discounted, June's mostly full price — revenue +13.62% while orders fell 122 → 105 | m04 — the MoM trap |
 | One weak category | Stationery has a single product (Notebook Set, PKR 1,200) | m07 — 3.12% of net revenue |
@@ -68,10 +68,15 @@ lower because the Apr–May promo discounts more orders).
 Orders per month: 2025 — Jan 48 · Feb 52 · Mar 50 · Apr 55 · May 58 ·
 Jun 54 · Jul 52 · Aug 56 · Sep 53 · Oct 57 · Nov 60 · Dec 68 (663);
 2026 — Jan 65 · Feb 72 · Mar 68 · Apr 118 · May 122 · Jun 105 (550).
-Discount menu: 2025 mostly full price (20% of orders 10% off);
-Jan–Mar 2026 mostly full price (15% at 10% off); Apr–May 2026 promo
-(35% full price, 40% at 20% off, 25% at 30% off); Jun 2026 mostly
-full price again (20% at 10% off, 10% at 20% off).
+Discount menu (designed weights in `src/generate_data.py` — the
+realised shares differ by a few points on the random draw):
+2025 — 80% full price, 20% at 10% off; Jan–Mar 2026 — 85% full
+price, 15% at 10% off; Apr–May 2026 promo — 35% full price, 40%
+at 20% off, 25% at 30% off; Jun 2026 — 70% full price, 20% at
+10% off, 10% at 20% off. Realised: 2025 20.1% at 10% off;
+Jan–Mar 2026 17.1% at 10% off; Apr–May 2026 31.2% full price,
+42.5% at 20% off, 26.2% at 30% off; Jun 2026 21.0% at 10% off,
+15.2% at 20% off.
 
 ## data/raw/order_items_SAMPLE.csv (2,224 rows)
 

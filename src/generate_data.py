@@ -18,10 +18,11 @@ Planted story material (all discoverable from the data by query,
 never asserted without one):
 
 - A discount-driven volume spike: Apr–May 2026 runs an "Eid sale"
-  promo (most orders 20–30% off). Order volume roughly doubles
-  on Q1, net revenue jumps — but the discount bill eats the
-  margin, so the promo months beat their revenue targets while
-  margin falls (same shop, same story as Mini #25).
+  promo (most orders 20–30% off). Order volume rises about 70% on
+  Q1 (345 orders in Q2 vs 205 in Q1; about 120 a month in April–May
+  vs about 68 a month in Q1), net revenue jumps — but the discount
+  bill eats the margin, so the promo months beat their revenue
+  targets while margin falls (same shop, same story as Mini #25).
 - One weak category: Stationery has a single product (Notebook
   Set, PKR 1,200), so its revenue share is a small single digit.
 - One strong channel: Online is the largest channel by net
@@ -101,8 +102,8 @@ CITY_WEIGHTS = [0.22, 0.16, 0.10, 0.08, 0.07, 0.06, 0.06, 0.04,
 N_CUSTOMERS = 300
 
 # Orders per month. 2025 is a steady year with a December bump;
-# 2026 H1 repeats Mini #25's counts (the Apr–May promo doubles
-# volume).
+# 2026 H1 repeats Mini #25's counts (the Apr–May promo lifts
+# monthly volume about 70% on Q1).
 ORDERS_PER_MONTH = {
     "2025-01": 48, "2025-02": 52, "2025-03": 50, "2025-04": 55,
     "2025-05": 58, "2025-06": 54, "2025-07": 52, "2025-08": 56,

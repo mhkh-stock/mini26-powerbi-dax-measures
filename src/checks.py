@@ -110,6 +110,12 @@ def main():
                if r["order_date"].startswith("2025")),
            sum(1 for r in orders
                if r["order_date"].startswith("2026"))) == (663, 550))
+    check("orders_raw: Q2 345 vs Q1 205 — volume rose ~70%, "
+          "not doubled",
+          (sum(1 for r in orders if r["order_date"][:7] in
+               ("2026-04", "2026-05", "2026-06")),
+           sum(1 for r in orders if r["order_date"][:7] in
+               ("2026-01", "2026-02", "2026-03"))) == (345, 205))
     check("items_raw: 2224 rows", len(items) == 2224, str(len(items)))
     check("items_raw: 2224 unique line ids",
           len({r["line_id"] for r in items}) == 2224)
@@ -297,6 +303,22 @@ def main():
           top3 == [("Mechanical Keyboard", 1486650),
                    ("Dinner Set 24pc", 1318050),
                    ("Office Chair", 1305000)], str(top3))
+    prod_units = defaultdict(int)
+    for l in lines:
+        if l["year"] == "2026":
+            prod_units[l["product"]] += l["quantity"]
+    check("most units H1 2026: Wireless Mouse 225, not Notebook Set",
+          sorted(prod_units.items(), key=lambda kv: -kv[1])[0]
+          == ("Wireless Mouse", 225), str(prod_units))
+    check("second-most units H1 2026: Notebook Set 217",
+          sorted(prod_units.items(), key=lambda kv: -kv[1])[1]
+          == ("Notebook Set", 217))
+    check("Notebook Set is the least-money product (PKR 240,960)",
+          min(prod_net.items(), key=lambda kv: kv[1])
+          == ("Notebook Set", 240960))
+    check("Wireless Mouse is only 7th by revenue (PKR 516,750)",
+          sorted(prod_net.items(), key=lambda kv: -kv[1])[6]
+          == ("Wireless Mouse", 516750))
     check("top product is 19.27% of the half",
           pct(1486650, 7715820) == 19.27)
     check("rest (6 products) PKR 3,606,120",
@@ -347,6 +369,29 @@ def main():
           and h26["net"] - 7850000 == -134180)
     check("targets cover every month in the data (18/18)",
           set(tgt) == set(monthly))
+
+    # discount mix realised (the menu weights in generate_data.py
+    # are the design; the realised shares differ by a few points)
+    def disc_share(months, d):
+        sel = [o for o in orders if o["order_date"][:7] in months]
+        return round(100.0 * sum(1 for o in sel
+                                 if float(o["discount_pct"]) == d)
+                     / len(sel), 1)
+    check("discount mix realised 2025: 20.1% at 10% off",
+          disc_share({f"2025-{m:02d}" for m in range(1, 13)}, 0.1)
+          == 20.1)
+    check("discount mix realised Q1 2026: 17.1% at 10% off",
+          disc_share({"2026-01", "2026-02", "2026-03"}, 0.1) == 17.1)
+    check("discount mix realised Apr-May: 31.2% full price",
+          disc_share({"2026-04", "2026-05"}, 0.0) == 31.2)
+    check("discount mix realised Apr-May: 42.5% at 20% off",
+          disc_share({"2026-04", "2026-05"}, 0.2) == 42.5)
+    check("discount mix realised Apr-May: 26.2% at 30% off",
+          disc_share({"2026-04", "2026-05"}, 0.3) == 26.2)
+    check("discount mix realised Jun 2026: 21.0% at 10% off",
+          disc_share({"2026-06"}, 0.1) == 21.0)
+    check("discount mix realised Jun 2026: 15.2% at 20% off",
+          disc_share({"2026-06"}, 0.2) == 15.2)
 
     # ================= fresh DB + re-run every query ==============
     db = ROOT / "data" / "demo.db"
@@ -697,6 +742,11 @@ def main():
         check(f"measures.dax carries verified value {v!r}", v in dax)
     check("measures.dax never claims real client work",
           "never claimed as real client work" in dax.lower())
+    check("measures.dax M08 names the Wireless Mouse as most units",
+          "Wireless Mouse sells the" in dax
+          and "most units (225)" in dax)
+    check("measures.dax never says the volume roughly doubled",
+          "roughly doubl" not in dax)
 
     # ================= build guide =================
     guide = (OUT / "powerbi_build_guide.md").read_text()
@@ -727,6 +777,19 @@ def main():
           "SUM ( order_items[Net Revenue] )" in guide)
     check("build guide DAX matches measures.dax for M10",
           "SUM ( targets[target_revenue_pkr] )" in guide)
+    check("build guide states the ~70% volume rise, not a doubling",
+          "rose about 70% on Q1" in guide
+          and "roughly doubled" not in guide)
+    # The PDF story in build.py repeats the guide-tail paragraphs in
+    # prose form (reportlab cannot render the Markdown) — pin the
+    # shared wording at the source so the two copies cannot drift.
+    build_src = (ROOT / "src" / "build.py").read_text()
+    check("build.py never says the volume roughly doubled (MD + PDF)",
+          "roughly doubl" not in build_src)
+    check("build.py PDF story carries the corrected ~70% wording",
+          build_src.count("rose about 70% on Q1") == 2)
+    check("build.py never says the Notebook Set sells the most units",
+          "Notebook Set sells the most units" not in build_src)
 
     # ================= README.md / data/README.md ================
     readme = (ROOT / "README.md").read_text()
@@ -752,6 +815,12 @@ def main():
           "prior year)", "prior year" in data_readme.lower())
     check("data/README.md lists the H1 2026 monthly nets",
           "1,739,180" in data_readme)
+    check("data/README.md states the Q2/Q1 order counts (345 vs 205)",
+          "Q2 orders 345 vs Q1 205" in data_readme)
+    check("data/README.md never says the volume roughly doubled",
+          "roughly doubl" not in data_readme)
+    check("README.md names the Wireless Mouse as most-sold by units",
+          "most-sold by units is the Wireless Mouse" in readme)
 
     # ================= chart PNGs + PDF =================
     pngs = ["chart_monthly_revenue_mom.png",
@@ -779,8 +848,8 @@ def main():
               data[:5] == b"%PDF-")
         check("build-guide PDF ends with %%EOF",
               b"%%EOF" in data[-64:])
-        check("build-guide PDF has at least 2 pages",
-              len(re.findall(rb"/Type\s*/Page[^s]", data)) >= 2,
+        check("build-guide PDF has exactly 4 pages (README claims 4)",
+              len(re.findall(rb"/Type\s*/Page[^s]", data)) == 4,
               f"found {len(re.findall(rb'/Type\s*/Page[^s]', data))}")
 
     # ================= generator determinism =================
@@ -851,6 +920,18 @@ def main():
               for p in OUT.glob("measure_*.csv")))
     check("README.md exists and is substantial",
           (ROOT / "README.md").stat().st_size > 5_000)
+
+    # ================= suite size floor + README count ==============
+    # The README states the exact check count; these two checks keep
+    # that claim true — a future shrink below the known-good size, or
+    # a README that still quotes the old count, fails loudly instead
+    # of silently going stale.
+    check("suite size floor: at least 320 checks",
+          PASSED + len(FAILED) >= 320)
+    expected_total = PASSED + len(FAILED) + 1
+    check("README.md states the exact check count",
+          f"{expected_total} checks" in readme,
+          f"README should say {expected_total} checks")
 
     print(f"{PASSED} checks passed, {len(FAILED)} failed")
     if FAILED:
