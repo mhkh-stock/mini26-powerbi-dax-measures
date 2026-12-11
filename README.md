@@ -1,6 +1,6 @@
 # Mini #26 — Power BI DAX Measures Pack
 
-**Status:** built, verified locally — publish pending
+**Status:** built, verified and published on GitHub.
 
 **SAMPLE / DEMO data only.** Fictional store, fictional sales,
 fictional targets. Never claimed as real client work.
