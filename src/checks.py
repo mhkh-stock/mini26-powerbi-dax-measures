@@ -921,6 +921,10 @@ def main():
     check("README.md exists and is substantial",
           (ROOT / "README.md").stat().st_size > 5_000)
 
+    # regression: requirements are pinned (reproducible install)
+    _req = (ROOT / "requirements.txt").read_text()
+    check("requirements.txt pins matplotlib/numpy/reportlab",
+          all(x in _req for x in ("matplotlib==", "numpy==", "reportlab==")))
     # ================= suite size floor + README count ==============
     # The README states the exact check count; these two checks keep
     # that claim true — a future shrink below the known-good size, or
