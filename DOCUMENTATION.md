@@ -89,7 +89,7 @@ Fourth, the build guide and preview visuals. The guide builds the model and the 
 show the visuals the guide asks for, drawn from the same numbers. A model diagram PNG shows the star schema.
 
 Fifth, the checks. `src/checks.py` recomputes every headline number from the raw CSV files and compares it against every
-output. It runs 344 checks. All 344 pass.
+output. It runs 348 checks. All 348 pass.
 
 Verified headline numbers, H1 2026 unless stated otherwise:
 
@@ -276,7 +276,7 @@ src/checks.py
     -> recomputes everything from the raw CSVs
     -> rebuilds the database and re-runs all 10 queries
     -> re-runs the generator and the build, compares outputs
-    -> outputs/test_results.json    (344 checks)
+    -> outputs/test_results.json    (348 checks)
 src/run_tests.py
     -> runs checks.py, prints one PASS or FAIL line
 ```
@@ -368,22 +368,12 @@ The relationships the measures need in Power BI are:
 - `'Date'[Date]` to `targets[month]`, so a month filter also reaches the target row for that month. Both columns hold
   unique values, so Power BI sees this as one-to-one. The filter must flow from the Date table into `targets`.
 
-I have to be plain about the guide here. Step 2 of `outputs/powerbi_build_guide.md` lists four relationships. It does
-not list the Date table to orders relationship. It also lists the targets to Date relationship in step 2, before the
-Date table is created in step 3. And it writes the first three relationships from the many side to the one side while
-labelling them one-to-many. Power BI detects cardinality from the data, so a reader who drags the columns will usually
-still get the right cardinality. But a reader who follows step 2 exactly, and adds nothing else, has a Date table that
-filters targets and does not filter orders. The month slicer then does not move Total Revenue, Total Orders or Average
-Order Value, and the time-intelligence measures cannot return the verified values.
-
-The model diagram has the same gap in picture form. It draws arrows from orders, customers, products, targets and the
-Date table all into `order_items`. In the real model, customers relate to orders, not directly to order lines. Targets
-relate to the Date table, not to order lines. The Date table relates to orders by order date, not directly to order
-lines.
-
-So the correct model is the one listed above. The guide and the diagram need that correction. I have left both files as
-they are in this documentation pass and recorded the gap in section 12. The SQL results and the expected values do not
-depend on the guide. They are computed from the CSV files.
+The guide now states this model in full. Step 2 creates the three one-to-many relationships above, written from the
+one side to the many side. Step 3 creates the Date table, then adds `'Date'[Date]` to `orders[order_date]`
+(one-to-many) and `'Date'[Date]` to `targets[month]` (one-to-one, filter flowing from Date into targets). The
+model diagram draws the same arrows: customers into orders, orders and products into order_items, Date into
+orders and targets. Four guard checks pin the relationship rows in the guide and the PDF source, so the
+Date-to-orders link cannot silently drop out again.
 
 ## 7. Transformation & analysis logic
 
@@ -589,8 +579,8 @@ Some values in `summary.json` are written into `src/build.py` as fixed numbers i
 10,831,570. They are correct for the SAMPLE data and the checks verify them against the raw CSV files. But on different
 data the build would write the same fixed numbers while the measure CSVs changed. Section 12 records this.
 
-`outputs/test_results.json` is written by `src/checks.py`. It records 344 checks passed, 0 failed, an empty failure list
-and a total of 344.
+`outputs/test_results.json` is written by `src/checks.py`. It records 348 checks passed, 0 failed, an empty failure list
+and a total of 348.
 
 ### Charts and diagram
 
@@ -625,7 +615,7 @@ guide as a 4-page A4 PDF. The guide has seven steps:
 
 It ends with a short reading of what the numbers say.
 
-Two guide details need plain words. First, the relationship gap in step 2, covered in section 6. Second, the measure
+One guide detail needs plain words. The measure
 snippets in step 5 show the DAX expression without the measure name. The full named form, for example `Total Revenue =
 SUM ( order_items[Net Revenue] )`, is in `dax/measures.dax`. A reader pasting from the guide has to add the name. A
 reader pasting from the `.dax` file does not.
@@ -635,7 +625,7 @@ reportlab. The checks pin shared wording between the two so they cannot drift ap
 
 ## 9. Data-quality checks
 
-`src/checks.py` runs 344 checks. All 344 pass. The run prints one line, `344 checks passed, 0 failed`, and writes
+`src/checks.py` runs 348 checks. All 348 pass. The run prints one line, `348 checks passed, 0 failed`, and writes
 `outputs/test_results.json`. `src/run_tests.py` runs the same suite and prints a PASS verdict.
 
 The checks are independent of the build. They read the raw CSV files, rebuild the line-level mart in Python, and
@@ -677,7 +667,7 @@ The check groups, in the order they run:
 14. Build reproducibility: build re-run in place, measure CSVs, `summary.json` and guide Markdown byte-identical,
     charts/diagram/PDF rewritten.
 15. Repo furniture and suite size: pinned requirements, `.gitignore` entries, key files exist, 10 SQL files and 11
-    measure CSVs none empty, at least 320 checks, README states the exact count 344.
+    measure CSVs none empty, at least 320 checks, README states the exact count 348.
 
 What the checks prove: the SAMPLE data has the stated shape, every headline number follows from the raw CSV files, the
 SQL files return the shipped outputs, the generator and build are reproducible, and the DAX file, guide and READMEs
@@ -685,18 +675,17 @@ carry the same verified values.
 
 What the checks do not prove: that the DAX runs in Power BI, that the guide's relationship steps build a working model,
 or that the charts say the right thing beyond existing at a readable size. The DAX checks are text checks. They confirm
-the defining function and the verified value appear in the file. They cannot execute DAX. The relationship gap in guide
-step 2 passes every check, because no check reads the relationship table as a model.
+the defining function and the verified value appear in the file. They cannot execute DAX. Guard checks pin the guide relationship rows as text; they still cannot prove Power BI accepts the model.
 
 Two running notes. First, `src/checks.py` is not read-only. It deletes and rebuilds `data/demo.db`, re-runs the build,
 which rewrites the outputs, and writes `outputs/test_results.json`. On the same library versions the rewritten text
 outputs are byte-identical. PNG and PDF bytes can differ across matplotlib and reportlab versions even when the content
 is the same. Second, the checks need the build dependencies installed, because they re-run the build. Without reportlab
-the build step fails inside the checks and the suite reports failures instead of 344 passes. The fix is to install
+the build step fails inside the checks and the suite reports failures instead of 348 passes. The fix is to install
 `requirements.txt` first.
 
 Adding this DOCUMENTATION.md file does not break any check. No check counts the total files in the repo. The suite still
-runs 344 checks with this file present.
+runs 348 checks with this file present.
 
 ## 10. How to run / reproduce
 
@@ -726,11 +715,11 @@ the model diagram and the build guide. A fresh clone has no `demo.db`, because i
    python3 src/checks.py
    ```
 
-Expected output: `344 checks passed, 0 failed`. Or run `python3 src/run_tests.py` for the same suite with a PASS verdict
+Expected output: `348 checks passed, 0 failed`. Or run `python3 src/run_tests.py` for the same suite with a PASS verdict
 line.
 
 4. Build the dashboard in Power BI Desktop. Import the five CSV files from `data/raw/`. Create the relationships listed
-   in section 6, including `'Date'[Date]` to `orders[order_date]`, which guide step 2 omits. Create the Date table from
+   in section 6, including `'Date'[Date]` to `orders[order_date]` from guide step 3. Create the Date table from
    `dax/measures.dax` and mark it as a date table. Add the Net Revenue calculated column. Paste the 10 named measures
    from `dax/measures.dax`. Build the four visuals and six KPI cards from guide step 6. Filter to January to June 2026
    and compare every card against the expected values in section 3. Power BI Desktop is Windows-only. I have not run
@@ -879,14 +868,6 @@ change the verified numbers. Several change what a reader should expect in Power
   without it. Every expected value is computed in SQL and recomputed in Python. The DAX text is checked as text: the
   defining function and the verified value must appear in the file. A DAX syntax error or a model error would not be
   caught by the checks.
-- The build guide relationship step is incomplete. Step 2 omits the `'Date'[Date]` to `orders[order_date]` relationship
-  that every time-intelligence measure needs. It lists the targets to Date relationship before the Date table exists. It
-  writes three relationships from the many side while labelling them one-to-many, and labels the targets to Date link
-  one-to-many when both columns are unique. Section 6 lists the relationships the measures actually need. A reader who
-  follows step 2 exactly will not reproduce the expected values. This is the biggest gap in the pack.
-- The model diagram arrows do not match the needed model. Customers, targets and the Date table are all drawn into
-  `order_items`. In the needed model, customers relate to orders, targets relate to the Date table, and the Date table
-  relates to orders by order date.
 - Guide measure snippets omit the measure name. Step 5 shows expressions only. The named measures are in
   `dax/measures.dax`. Paste from there.
 - January MoM differs between SQL and DAX. The SQL window starts in January 2026, so January MoM is blank in the output.
@@ -902,7 +883,7 @@ change the verified numbers. Several change what a reader should expect in Power
   test for this pack, not a validator for new data. It fails on any other dataset, including a correct one.
 - The checks rewrite files. Running them rebuilds `data/demo.db`, re-runs the build over `outputs/`, and writes
   `outputs/test_results.json`. They also need the pinned dependencies installed. Without reportlab, the build step
-  inside the checks fails and the suite does not reach 344 passes.
+  inside the checks fails and the suite does not reach 348 passes.
 - Re-running the generator destroys replaced data. It overwrites the five raw CSV files with SAMPLE data. The README
   warns about this. There is no guard in the script.
 - One shop, 18 months, no returns, no tax, no delivery fees, no stock. The discount is order-level only. The line price
@@ -962,7 +943,7 @@ mini26-powerbi-dax-measures/
 ├── src/
 │   ├── generate_data.py              Writes the 5 SAMPLE CSVs, fixed seed
 │   ├── build.py                      Builds DB, outputs, charts, guide
-│   ├── checks.py                     344 independent checks
+│   ├── checks.py                     348 independent checks
 │   └── run_tests.py                  Runs checks.py, prints PASS or FAIL
 └── outputs/
     ├── measure_01_total_revenue.csv        M01 result, 1 row
@@ -977,7 +958,7 @@ mini26-powerbi-dax-measures/
     ├── measure_10_target_variance.csv      M10 result, 7 rows
     ├── measure_results.csv           All 10 measures, DAX vs SQL value
     ├── summary.json                  Headline numbers, machine-readable
-    ├── test_results.json             Check run result, 344 passed
+    ├── test_results.json             Check run result, 348 passed
     ├── chart_monthly_revenue_mom.png Monthly revenue bars and MoM line
     ├── chart_category_share.png      Category share bars
     ├── chart_ytd_revenue.png         Monthly bars and YTD line
@@ -988,4 +969,4 @@ mini26-powerbi-dax-measures/
 ```
 
 That is the whole pack. Ten measures, each with DAX, a plain explanation, a verified value and a SQL cross-check, on
-clearly labelled SAMPLE data, with 344 checks behind the numbers and the Power BI build left honestly to the reader.
+clearly labelled SAMPLE data, with 348 checks behind the numbers and the Power BI build left honestly to the reader.

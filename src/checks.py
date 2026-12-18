@@ -786,6 +786,20 @@ def main():
     build_src = (ROOT / "src" / "build.py").read_text()
     check("build.py never says the volume roughly doubled (MD + PDF)",
           "roughly doubl" not in build_src)
+
+    # Guide-guard (18 Dec 2026): step 2/3 must carry the full model,
+    # incl. 'Date'[Date] -> orders[order_date]; without it the Date
+    # table cannot filter orders. Pin MD guide + PDF story source.
+    check("build guide lists 'Date'[Date] -> orders[order_date] 1-*",
+          "| `'Date'[Date]` | `orders[order_date]` | 1–* |" in guide)
+    check("build guide lists 'Date'[Date] -> targets[month] 1-1",
+          "| `'Date'[Date]` | `targets[month]` | 1–1" in guide)
+    check("build guide step 2 one-to-many direction is correct",
+          "| `customers[customer_code]` | `orders[customer_code]` |"
+          in guide
+          and "| `orders[customer_code]` | `customers" not in guide)
+    check("build.py PDF story carries Date->orders relationship",
+          "orders[order_date] (1" in build_src)
     check("build.py PDF story carries the corrected ~70% wording",
           build_src.count("rose about 70% on Q1") == 2)
     check("build.py never says the Notebook Set sells the most units",
