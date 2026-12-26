@@ -901,7 +901,7 @@ change the verified numbers. Several change what a reader should expect in Power
   leaves the rest to the reader.
 - The README status lines disagree. The top says the pack is built, verified and published on GitHub. The closing
   Published section says not published yet, built and verified locally 26 November 2026. The closing line is stale. This
-  documentation does not edit the README.
+  documentation does not edit the README. (Resolved 26 Dec 2026 testing cycle: README Published line now gives the GitHub URL.)
 - The README gives a market-demand figure for DAX in job ads. That figure comes from my own market watch notes. Nothing
   in this repo proves it, so I have not repeated it as a verified number in this document.
 

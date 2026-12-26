@@ -250,4 +250,4 @@ determinism (see `src/checks.py`).
 
 ## Published
 
-Not published yet — built and verified locally 26 Nov 2026.
+Published on GitHub: https://github.com/mhkh-stock/mini26-powerbi-dax-measures (built and verified locally 26 Nov 2026).
